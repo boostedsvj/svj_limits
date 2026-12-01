@@ -684,6 +684,9 @@ def impacts():
     modified_impact_plots([p for p in orig_params if "bkg" not in p["name"].lower() and "tf_" not in p["name"].lower()], "_nobkg")
     # Excluding the tf_data transfer factor fit (as this is much larger than anything else)
     modified_impact_plots([p for p in orig_params if "tf_data" not in p["name"].lower()], "_excludeTFData")
+    # Excluding the CR bin parameters (transfer factor parameters and signal systs only; the tf_ parameters are listed twice)
+    no_crbins = {p["name"]: p for p in orig_params if not p["name"].startswith("bkgparam_mtbin")}
+    modified_impact_plots(list(no_crbins.values()), "_noCRbins")
 
 
 @scripter
