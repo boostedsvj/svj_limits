@@ -647,6 +647,17 @@ def impacts():
         )
     bsvj.run_command(combinetool_json_cmd)
 
+    # flatParams get a RooUniform prior by default in the seed_fit combine; combineTool then types them "Unrecognised"
+    # with a zero-width prefit, which plotImpacts.py divides by: label them "Unconstrained" (impact shown, no pull)
+    with open(impact_file,'r') as ifile:
+        impacts_orig = json.load(ifile)
+    for p in impacts_orig["params"]:
+        if p["type"]=="Unrecognised" and p["prefit"][0]==p["prefit"][2]:
+            p["type"] = "Unconstrained"
+    with open(impact_file,'w') as ofile:
+        json.dump(impacts_orig, ofile, sort_keys=True, indent=2, separators=(',', ': '))
+    orig_params = impacts_orig["params"]
+
     # default impact plot w/ all systs
     plot_impacts_cmd = (
         f'plotImpacts.py'
@@ -656,10 +667,6 @@ def impacts():
     bsvj.run_command(plot_impacts_cmd)
 
     # modify impact json to remove bkg systs
-    with open(impact_file,'r') as ifile:
-        impacts_orig = json.load(ifile)
-    orig_params = impacts_orig["params"]
-
     def modified_impact_plots(params, suff):
         new_impacts = deepcopy(impacts_orig)
         new_impacts["params"] = params
