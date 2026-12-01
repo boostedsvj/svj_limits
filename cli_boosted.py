@@ -647,6 +647,17 @@ def impacts():
         )
     bsvj.run_command(combinetool_json_cmd)
 
+    # flatParams get a RooUniform prior by default in the seed_fit combine; combineTool then types them "Unrecognised"
+    # with a zero-width prefit, which plotImpacts.py divides by: label them "Unconstrained" (impact shown, no pull)
+    with open(impact_file,'r') as ifile:
+        impacts_orig = json.load(ifile)
+    for p in impacts_orig["params"]:
+        if p["type"]=="Unrecognised" and p["prefit"][0]==p["prefit"][2]:
+            p["type"] = "Unconstrained"
+    with open(impact_file,'w') as ofile:
+        json.dump(impacts_orig, ofile, sort_keys=True, indent=2, separators=(',', ': '))
+    orig_params = impacts_orig["params"]
+
     # default impact plot w/ all systs
     plot_impacts_cmd = (
         f'plotImpacts.py'
@@ -656,10 +667,6 @@ def impacts():
     bsvj.run_command(plot_impacts_cmd)
 
     # modify impact json to remove bkg systs
-    with open(impact_file,'r') as ifile:
-        impacts_orig = json.load(ifile)
-    orig_params = impacts_orig["params"]
-
     def modified_impact_plots(params, suff):
         new_impacts = deepcopy(impacts_orig)
         new_impacts["params"] = params
@@ -677,6 +684,9 @@ def impacts():
     modified_impact_plots([p for p in orig_params if "bkg" not in p["name"].lower() and "tf_" not in p["name"].lower()], "_nobkg")
     # Excluding the tf_data transfer factor fit (as this is much larger than anything else)
     modified_impact_plots([p for p in orig_params if "tf_data" not in p["name"].lower()], "_excludeTFData")
+    # Excluding the CR bin parameters (transfer factor parameters and signal systs only; the tf_ parameters are listed twice)
+    no_crbins = {p["name"]: p for p in orig_params if not p["name"].startswith("bkgparam_mtbin")}
+    modified_impact_plots(list(no_crbins.values()), "_noCRbins")
 
 
 @scripter
