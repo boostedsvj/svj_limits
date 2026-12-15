@@ -689,8 +689,7 @@ class InputRegion(object):
                     if obj=='sig':
                         c = d['central']
                         # drop mcstat histograms that have no difference from central
-                        # drop all mcstat for CRs
-                        d = {k:v for k,v in d.items() if not k.startswith('mcstat') or (self.index==0 and v!=c)}
+                        d = {k:v for k,v in d.items() if not k.startswith('mcstat') or v!=c}
                     setattr(self, obj, d)
 
         self.mt = self.sig['central'].binning
